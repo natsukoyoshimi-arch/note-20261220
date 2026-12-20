@@ -630,6 +630,31 @@
     /* ==========================================================================
        B5縦 印刷プレビュー＆切り取り帯レイアウト
        ========================================================================== */
+    /* ---- カンファレンス資料 ---- */
+    .conf-sheet {
+      max-width: 182mm; margin: 12px auto; background: #fff; border: 1px solid #94a3b8;
+      padding: 5mm 6mm; font-size: 9pt; color: #0f172a; box-shadow: 0 2px 8px rgba(15,23,42,0.08);
+    }
+    .conf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      border-bottom: 2px solid #0f6270; padding-bottom: 2mm; margin-bottom: 3mm; }
+    .conf-head h1 { font-size: 13pt; margin: 0; color: #0f6270; }
+    .conf-ai { border: 1px solid #7dd3fc; background: #f0f9ff; padding: 2mm 3mm; margin-bottom: 3mm;
+      white-space: pre-wrap; font-size: 8.6pt; }
+    .conf-ai-title { font-weight: 700; color: #0369a1; margin-bottom: 1mm; }
+    .conf-case { border: 1px solid #94a3b8; border-radius: 2mm; padding: 2.5mm 3mm; margin-bottom: 3mm;
+      break-inside: avoid; page-break-inside: avoid; }
+    .conf-case-title { font-weight: 700; color: #0f6270; font-size: 9.5pt; margin-bottom: 1.5mm; }
+    .conf-point { white-space: pre-wrap; background: #fffbeb; border-left: 3px solid #f59e0b;
+      padding: 1.5mm 2.5mm; margin-bottom: 1.5mm; }
+    .conf-sub { font-size: 8.2pt; margin-top: 1mm; white-space: pre-wrap; }
+    .conf-sub b { color: #991b1b; }
+    .conf-case .print-photo-grid { grid-template-columns: repeat(4, 1fr); }
+    .conf-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fff; }
+    .conf-item.is-on { border-color: #f59e0b; background: #fffbeb; }
+    .conf-item textarea { width: 100%; min-height: 64px; margin-top: 6px; box-sizing: border-box; }
+    .conf-opts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 8px 0; font-size: 0.9rem; }
+    .conf-opts input[type=text], .conf-opts input[type=date] { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
+    .conf-opts label { display: inline-flex; align-items: center; gap: 6px; }
     .hidden { display: none !important; }
 
     .preview-toolbar {
@@ -921,6 +946,18 @@
         display: block !important;
       }
 
+      #preview-view.hidden {
+        display: none !important;
+      }
+
+      .conf-sheet {
+        max-width: none !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
       .print-card {
         max-width: none !important;
         width: 100% !important;
@@ -977,6 +1014,7 @@
   <nav class="mode-tabs no-print">
     <button type="button" class="mode-tab active" data-target="input-view">1. 入力フォーム＆保存リスト</button>
     <button type="button" class="mode-tab" data-target="preview-view">2. B5印刷プレビュー</button>
+    <button type="button" class="mode-tab" data-target="conference-view">3. カンファレンス資料</button>
   </nav>
 
   <main class="container">
@@ -1011,6 +1049,9 @@
           <span class="editing-badge" id="editing-badge">新規入力中</span>
           <button type="button" class="btn btn-success" id="btn-save-batch">保存リストに追加</button>
           <button type="button" class="btn btn-secondary" id="btn-new-form">新規入力（フォーム初期化）</button>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#b45309;">
+            <input type="checkbox" id="f-conf" style="width:22px; height:22px;"> ★カンファレンスに載せる
+          </label>
         </div>
         <button type="button" class="btn btn-accent" id="btn-single-print">この1件だけ印刷</button>
       </div>
@@ -1137,6 +1178,50 @@
       <div id="print-container">
         <!-- JSで .print-card を1件または全件描画 -->
       </div>
+    </div>
+
+    <!-- ==================== カンファレンス資料ビュー ==================== -->
+    <div id="conference-view" class="hidden">
+      <section class="card no-print first-card">
+        <h2 class="card-title"><span>カンファレンス資料の作成</span></h2>
+        <div style="font-size:0.88rem; color:var(--text-muted);">
+          ①期間を決めて、載せる症例にチェック → ②要点を確認・修正 → ③印刷。診療入力フォームの「★カンファレンスに載せる」でも選べます。
+        </div>
+        <div class="conf-opts">
+          <label>期間 <input type="date" id="conf-from"> ～ <input type="date" id="conf-to"></label>
+          <label><input type="checkbox" id="conf-cand-only"> ★選択済みだけ表示</label>
+          <button type="button" class="btn btn-secondary btn-sm" id="conf-clear-sel">選択をすべて解除</button>
+        </div>
+        <div id="conf-list"></div>
+      </section>
+
+      <section class="card no-print">
+        <h2 class="card-title"><span>資料の設定・印刷</span></h2>
+        <div class="conf-opts">
+          <label>日付 <input type="date" id="conf-date"></label>
+          <label>テーマ <input type="text" id="conf-title" placeholder="例: 12月 症例検討会" style="min-width:200px;"></label>
+          <label><input type="checkbox" id="conf-photos" checked> 写真を載せる（各症例4枚まで）</label>
+          <label><input type="checkbox" id="conf-soap"> SOAP全文も載せる</label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" id="conf-print">AirPrint / 印刷実行</button>
+        </div>
+      </section>
+
+      <section class="card no-print">
+        <h2 class="card-title"><span>AIで全体をまとめる（任意）</span></h2>
+        <div style="font-size:0.88rem; color:var(--text-muted);">
+          ①「AI用の文章をコピー」→ ②ClaudeなどのAIアプリに貼り付けて要約を依頼 → ③返ってきた文章を下の枠に貼り付けると、資料の先頭に印刷されます。
+        </div>
+        <div class="conf-opts">
+          <label><input type="checkbox" id="conf-anon" checked> 氏名・IDをAIに送らない（症例1、症例2…で表す）</label>
+          <button type="button" class="btn btn-secondary btn-sm" id="conf-ai-copy">AI用の文章をコピー</button>
+        </div>
+        <textarea id="conf-ai-text" readonly rows="4" style="width:100%; box-sizing:border-box; display:none;"></textarea>
+        <textarea id="conf-ai-result" rows="5" placeholder="AIの要約をここに貼り付け（資料の先頭に印刷されます）" style="width:100%; box-sizing:border-box; margin-top:8px;"></textarea>
+      </section>
+
+      <div id="conf-print-container"></div>
     </div>
   </main>
 
@@ -1454,6 +1539,11 @@
           o: document.getElementById('f-soap-o').value,
           a: document.getElementById('f-soap-a').value,
           p: document.getElementById('f-soap-p').value,
+          conf: document.getElementById('f-conf').checked,
+          confNote: (function () {
+            const prev = savedRecords.find(r => r.recordId === existingId);
+            return prev && prev.confNote ? prev.confNote : '';
+          })(),
           examState: JSON.parse(JSON.stringify(examState)),
           photos: JSON.parse(JSON.stringify(photos))
         };
@@ -1473,6 +1563,7 @@
         document.getElementById('f-soap-o').value = rec.o || '';
         document.getElementById('f-soap-a').value = rec.a || '';
         document.getElementById('f-soap-p').value = rec.p || '';
+        document.getElementById('f-conf').checked = !!rec.conf;
         examState = rec.examState ? JSON.parse(JSON.stringify(rec.examState)) : {};
         photos = rec.photos ? JSON.parse(JSON.stringify(rec.photos)) : [];
         photoSeq = photos.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
@@ -1497,6 +1588,7 @@
           document.getElementById(id).value = '';
         });
         setToday();
+        document.getElementById('f-conf').checked = false;
         examState = {};
         photos = [];
         document.getElementById('editing-badge').textContent = '新規入力中';
@@ -1549,7 +1641,7 @@
           info.className = 'batch-item-info';
           const photoCount = (rec.photos || []).length;
           info.innerHTML = `
-            <div class="batch-item-meta">${esc(rec.date || '日付未入力')} ｜ ID: ${esc(rec.id || '－')} ｜ ${esc(rec.name || '患者名未入力')}${photoCount > 0 ? ` <span style="font-size:0.78rem; color:#0284c7;">(写真${photoCount}枚)</span>` : ''}</div>
+            <div class="batch-item-meta">${esc(rec.date || '日付未入力')} ｜ ID: ${esc(rec.id || '－')} ｜ ${esc(rec.name || '患者名未入力')}${photoCount > 0 ? ` <span style="font-size:0.78rem; color:#0284c7;">(写真${photoCount}枚)</span>` : ''}${rec.conf ? ' <span style="color:#b45309; font-weight:700;">★カンファ</span>' : ''}</div>
             <div class="batch-item-sub">S: ${esc(rec.s || '（主訴未入力）')}</div>
           `;
 
@@ -2121,7 +2213,7 @@
       /* 写真の描画完了を待ってから印刷（画像が空白で印刷されるのを防ぐ） */
       async function printNow() {
         await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
-        const imgs = Array.from(document.querySelectorAll('#print-container img'));
+        const imgs = Array.from(document.querySelectorAll('#print-container img, #conf-print-container img'));
         await Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
         window.print();
       }
@@ -2130,15 +2222,239 @@
         document.querySelectorAll('.mode-tab').forEach(t => {
           t.classList.toggle('active', t.dataset.target === targetId);
         });
-        if (targetId === 'preview-view') {
-          renderPrintContainer(previewMode);
-          document.getElementById('input-view').classList.add('hidden');
-          document.getElementById('preview-view').classList.remove('hidden');
-        } else {
-          document.getElementById('preview-view').classList.add('hidden');
-          document.getElementById('input-view').classList.remove('hidden');
+        ['input-view', 'preview-view', 'conference-view'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== targetId);
+        });
+        if (targetId === 'preview-view') renderPrintContainer(previewMode);
+        if (targetId === 'conference-view') renderConference();
+      }
+
+      /* ======================================================================
+         7b. カンファレンス資料（重要症例の選択・要点・印刷）
+         ====================================================================== */
+      const $c = (id) => document.getElementById(id);
+      let confInitDone = false;
+      let confPersistTimer = null;
+
+      function ymd(d) {
+        const p2 = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+      }
+      function persistSoon() {
+        clearTimeout(confPersistTimer);
+        confPersistTimer = setTimeout(() => { persistSavedRecords(); }, 500);
+      }
+      function oneLine(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+      function stripCat(label) { return String(label).replace(/^\[[^\]]*\]\s*/, ''); }
+
+      function confInRange(rec) {
+        const from = $c('conf-from').value, to = $c('conf-to').value, d = rec.date || '';
+        if (!d) return true;
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        return true;
+      }
+      function confVisibleRecords() {
+        const candOnly = $c('conf-cand-only').checked;
+        return savedRecords.filter(r => confInRange(r) && (!candOnly || r.conf))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      }
+      function confSelectedRecords() {
+        return savedRecords.filter(r => r.conf && confInRange(r))
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      }
+
+      /* 規則ベースの要点下書き（AI不使用）：主訴・主な異常・評価・方針 */
+      function makeConfDraft(rec) {
+        const { main } = collectFindingsFromState(rec.examState);
+        const parts = [];
+        if (rec.s) parts.push(`主訴：${oneLine(rec.s)}`);
+        if (main.length) {
+          parts.push('主な異常：' + main.map(x => stripCat(x.label) + (x.memo ? `（${oneLine(x.memo)}）` : '')).join('、'));
+        }
+        if (rec.a) parts.push(`評価：${oneLine(rec.a)}`);
+        if (rec.p) parts.push(`方針：${oneLine(rec.p)}`);
+        return parts.join('\n');
+      }
+
+      function renderConfList() {
+        const listEl = $c('conf-list');
+        const recs = confVisibleRecords();
+        listEl.innerHTML = '';
+        if (recs.length === 0) {
+          listEl.innerHTML = '<div style="font-size:0.9rem; color:var(--text-muted); padding:6px 0;">この期間に表示できる症例がありません。期間を広げてください。</div>';
+          return;
+        }
+        recs.forEach(rec => {
+          const row = document.createElement('div');
+          row.className = 'conf-item' + (rec.conf ? ' is-on' : '');
+
+          const head = document.createElement('label');
+          head.style.cssText = 'display:flex; align-items:flex-start; gap:10px; cursor:pointer;';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!rec.conf;
+          cb.style.cssText = 'width:24px; height:24px; flex:none; margin-top:2px;';
+          const info = document.createElement('div');
+          info.innerHTML = `<div style="font-weight:700;">${esc(rec.date || '日付未入力')} ｜ ID: ${esc(rec.id || '－')} ｜ ${esc(rec.name || '患者名未入力')}</div>
+            <div style="font-size:0.85rem; color:var(--text-muted);">S: ${esc(oneLine(rec.s) || '（主訴未入力）')}</div>`;
+          head.appendChild(cb);
+          head.appendChild(info);
+
+          const ta = document.createElement('textarea');
+          ta.placeholder = '要点（空欄のまま印刷すると、主訴・異常・評価・方針から自動で作った下書きが載ります）';
+          ta.value = rec.confNote || '';
+          ta.addEventListener('input', () => { rec.confNote = ta.value; persistSoon(); renderConfSheet(); });
+
+          const draftBtn = document.createElement('button');
+          draftBtn.type = 'button';
+          draftBtn.className = 'btn btn-secondary btn-sm';
+          draftBtn.style.marginTop = '6px';
+          draftBtn.textContent = '要点を自動作成して入れる';
+          draftBtn.addEventListener('click', () => {
+            if (ta.value.trim() && !window.confirm('入力済みの要点を自動作成の内容で置き換えますか？')) return;
+            ta.value = makeConfDraft(rec);
+            rec.confNote = ta.value;
+            persistSoon();
+            renderConfSheet();
+          });
+
+          cb.addEventListener('change', () => {
+            rec.conf = cb.checked;
+            row.classList.toggle('is-on', rec.conf);
+            if (editingRecordId === rec.recordId) $c('f-conf').checked = rec.conf;
+            persistSoon();
+            renderConfSheet();
+          });
+
+          row.appendChild(head);
+          row.appendChild(ta);
+          row.appendChild(draftBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderConfSheet() {
+        const recs = confSelectedRecords();
+        const title = $c('conf-title').value.trim();
+        const date = $c('conf-date').value;
+        const withPhotos = $c('conf-photos').checked;
+        const withSoap = $c('conf-soap').checked;
+        const ai = $c('conf-ai-result').value.trim();
+        const box = $c('conf-print-container');
+
+        if (recs.length === 0) {
+          box.innerHTML = '<div class="conf-sheet no-print" style="color:var(--text-muted);">資料に載せる症例にチェックを入れてください。ここに印刷イメージが表示されます。</div>';
+          return;
+        }
+
+        const cases = recs.map((rec, i) => {
+          const { main, inc } = collectFindingsFromState(rec.examState);
+          const point = (rec.confNote && rec.confNote.trim()) ? rec.confNote : makeConfDraft(rec);
+          const profile = [rec.species, rec.age, rec.sex].filter(Boolean).map(esc).join(' / ');
+          const fmt = (arr) => arr.map(x => esc(stripCat(x.label)) + (x.memo ? `（${esc(oneLine(x.memo))}）` : '')).join('、');
+          let h = `<section class="conf-case">
+            <div class="conf-case-title">症例${i + 1}　ID:${esc(rec.id || '－')}　${esc(rec.name || '－')}${profile ? '　' + profile : ''}　${esc(rec.date || '')}</div>
+            <div class="conf-point">${esc(point) || '（要点なし）'}</div>`;
+          if (main.length) h += `<div class="conf-sub"><b>主訴に関わる異常：</b>${fmt(main)}</div>`;
+          if (inc.length) h += `<div class="conf-sub"><b>経過観察：</b>${fmt(inc)}</div>`;
+          if (withSoap) {
+            h += `<div class="conf-sub"><b>S：</b>${esc(rec.s || '－')}</div>
+                  <div class="conf-sub"><b>O：</b>${esc(rec.o || '－')}</div>
+                  <div class="conf-sub"><b>A：</b>${esc(rec.a || '－')}</div>
+                  <div class="conf-sub"><b>P：</b>${esc(rec.p || '－')}</div>`;
+          }
+          if (withPhotos && rec.photos && rec.photos.length > 0) {
+            h += `<div class="print-photo-grid" style="margin-top:2mm;">${rec.photos.slice(0, 4).map(ph => `
+              <div class="print-photo-item">
+                <div class="print-photo-frame"><img src="${ph.src}" style="transform: ${photoTransformCss(ph)};" alt=""></div>
+                ${ph.caption ? `<div class="print-photo-caption">${esc(ph.caption)}</div>` : ''}
+              </div>`).join('')}</div>`;
+          }
+          return h + '</section>';
+        }).join('');
+
+        box.innerHTML = `<article class="conf-sheet">
+          <div class="conf-head">
+            <h1>カンファレンス資料${title ? '：' + esc(title) : ''}</h1>
+            <div>${esc(date || '')}　（${recs.length}症例）</div>
+          </div>
+          ${ai ? `<div class="conf-ai"><div class="conf-ai-title">全体要約（AI下書き・要確認）</div>${esc(ai)}</div>` : ''}
+          ${cases}
+        </article>`;
+      }
+
+      function renderConference() {
+        if (!confInitDone) {
+          const today = new Date();
+          const weekAgo = new Date(today.getTime() - 7 * 86400000);
+          $c('conf-from').value = ymd(weekAgo);
+          $c('conf-to').value = ymd(today);
+          $c('conf-date').value = ymd(today);
+          confInitDone = true;
+        }
+        renderConfList();
+        renderConfSheet();
+      }
+
+      function buildConfAiPrompt() {
+        const recs = confSelectedRecords();
+        if (recs.length === 0) return '';
+        const anon = $c('conf-anon').checked;
+        const blocks = recs.map((rec, i) => {
+          const { main, inc } = collectFindingsFromState(rec.examState);
+          const lines = [`【症例${i + 1}】${anon ? '' : `ID:${rec.id || '-'} ${rec.name || ''} `}診療日:${rec.date || '-'} ${[rec.species, rec.age, rec.sex].filter(Boolean).join(' / ')}`];
+          if (rec.s) lines.push(`主訴(S): ${oneLine(rec.s)}`);
+          if (rec.o) lines.push(`所見(O): ${oneLine(rec.o)}`);
+          if (main.length) lines.push('主訴に関わる異常: ' + main.map(x => stripCat(x.label) + (x.memo ? `(${oneLine(x.memo)})` : '')).join('、'));
+          if (inc.length) lines.push('経過観察: ' + inc.map(x => stripCat(x.label) + (x.memo ? `(${oneLine(x.memo)})` : '')).join('、'));
+          if (rec.a) lines.push(`評価(A): ${oneLine(rec.a)}`);
+          if (rec.p) lines.push(`プラン(P): ${oneLine(rec.p)}`);
+          if (rec.confNote && rec.confNote.trim()) lines.push(`メモ: ${oneLine(rec.confNote)}`);
+          return lines.join('\n');
+        });
+        return '以下は動物病院の症例カンファレンス用の診療記録です。\n' +
+          '・各症例を「症例番号：要点（3行以内）」の形で簡潔にまとめてください。\n' +
+          '・記録にない事実は書かず、推測は「疑い」と明記してください。\n' +
+          '・最後に、全体で議論すべき点を3つ以内で挙げてください。\n\n' + blocks.join('\n\n');
+      }
+
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch (e) {
+          const ta = $c('conf-ai-text');
+          ta.style.display = 'block';
+          ta.value = text;
+          ta.focus();
+          ta.select();
+          try { ta.setSelectionRange(0, text.length); } catch (_) {}
+          try { return document.execCommand('copy'); } catch (_) { return false; }
         }
       }
+
+      $c('conf-ai-copy').addEventListener('click', async () => {
+        const text = buildConfAiPrompt();
+        if (!text) { showToast('先に載せる症例にチェックを入れてください'); return; }
+        const ta = $c('conf-ai-text');
+        ta.style.display = 'block';
+        ta.value = text;
+        const ok = await copyText(text);
+        showToast(ok ? 'コピーしました。AIアプリに貼り付けてください' : '下の枠の文章を長押しして「コピー」してください');
+      });
+      ['conf-from', 'conf-to', 'conf-cand-only'].forEach(id => $c(id).addEventListener('change', renderConfList));
+      ['conf-from', 'conf-to', 'conf-date', 'conf-title', 'conf-photos', 'conf-soap', 'conf-ai-result'].forEach(id => {
+        $c(id).addEventListener('input', renderConfSheet);
+        $c(id).addEventListener('change', renderConfSheet);
+      });
+      $c('conf-cand-only').addEventListener('change', renderConfSheet);
+      $c('conf-clear-sel').addEventListener('click', () => {
+        if (!window.confirm('カンファレンスの選択をすべて解除しますか？（症例は消えません）')) return;
+        savedRecords.forEach(r => { r.conf = false; });
+        $c('f-conf').checked = false;
+        persistSavedRecords();
+        renderConference();
+      });
+      $c('conf-print').addEventListener('click', () => { renderConfSheet(); printNow(); });
 
       /* ======================================================================
          8. CSV一括出力（ファイル名: vet_records_YYYYMMDD_HHMM.csv）
