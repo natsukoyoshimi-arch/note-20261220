@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>紙カルテ貼付用 診療記録＆検査チェックリスト</title>
+  <style>
+    /* ==========================================================================
+       ベースデザイン・カラーシステム（オフライン完全対応・医療用ティール系）
+       ========================================================================== */
+    :root {
+      --primary: #0f6270;
+      --primary-hover: #0a4954;
+      --primary-light: #e6f2f4;
+      --bg-body: #f4f7f8;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ==========================================================================
+       画面ヘッダー＆ナビゲーション
+       ========================================================================== */
+    .app-header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: #ffffff;
+      color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: #f1f5f9;
+    }
+
+    .btn-accent {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background-color: #0369a1;
+    }
+
+    .btn-success {
+      background-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #166534;
+    }
+
+    .btn-outline-white {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-outline-white:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-danger-outline {
+      background-color: rgba(220, 38, 38, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-color: #b7d7dc;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d5eaee;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* モード切替タブ */
+    .mode-tabs {
+      max-width: 1200px;
+      margin: 12px auto 0 auto;
+      padding: 0 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background-color: #e2e8f0;
+      color: var(--text-muted);
+      border-radius: var(--radius) var(--radius) 0 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mode-tab.active {
+      background-color: var(--bg-card);
+      color: var(--primary);
+      border-bottom-color: var(--bg-card);
+      box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    /* ==========================================================================
+       メインコンテナ・カードレイアウト
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto 48px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.first-card {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 保存操作バー */
+    .batch-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .editing-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0369a1;
+      background-color: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 保存済み症例リスト */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: #f8fafc;
+    }
+
+    .batch-item.is-editing {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+    }
+
+    .batch-item-info {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .batch-item-meta {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .batch-item-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 560px;
+    }
+
+    .batch-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* フォームグリッド */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* iPad Safariの自動ズーム防止のため必ず16px以上 */
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 98, 112, 0.15);
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* CSVバー */
+    .csv-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--primary-light);
+      border: 1px dashed #7fb3bd;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .csv-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .csv-status {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* SOAP 2カラムグリッド */
+    .soap-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .soap-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .soap-badge {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* ==========================================================================
+       検査チェックリスト
+       ========================================================================== */
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background-color: #f8fafc;
+      color: var(--text-main);
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cat-tab.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background-color: rgba(0, 0, 0, 0.12);
+    }
+
+    .cat-tab.active .cat-badge {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .checklist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background-color: #f8fafc;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .check-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .check-item {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background-color: #ffffff;
+    }
+
+    .check-item.st-wnl { border-color: #86efac; background-color: #f0fdf4; }
+    .check-item.st-inc { border-color: #fcd34d; background-color: #fffbeb; }
+    .check-item.st-main { border-color: #fca5a5; background-color: #fef2f2; }
+
+    .check-item-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .check-item-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: #f8fafc;
+    }
+
+    .seg-btn {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active[data-val="none"] { background-color: #cbd5e1; color: #1e293b; }
+    .seg-btn.active[data-val="wnl"]  { background-color: #16a34a; color: #ffffff; }
+    .seg-btn.active[data-val="inc"]  { background-color: #d97706; color: #ffffff; }
+    .seg-btn.active[data-val="main"] { background-color: #dc2626; color: #ffffff; }
+
+    .check-memo-wrap {
+      margin-top: 8px;
+    }
+
+    /* ==========================================================================
+       複数写真取り込み＆ズーム・パン調整エリア
+       ========================================================================== */
+    .photo-upload-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background-color: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 700px) {
+      .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .photo-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .photo-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-viewport {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .photo-viewport:active { cursor: grabbing; }
+
+    .photo-viewport img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .photo-hint {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .photo-controls input[type="range"] {
+      flex: 1;
+      height: 28px;
+      accent-color: var(--primary);
+    }
+
+    .photo-footer {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-icon-del {
+      padding: 8px 10px;
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       B5縦 印刷プレビュー＆切り取り帯レイアウト
+       ========================================================================== */
+    .hidden { display: none !important; }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .print-card {
+      display: flex;
+      align-items: stretch;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      margin: 0 auto 16px auto;
+      width: 100%;
+      max-width: 182mm; /* B5幅目安 */
+      color: #000000;
+      font-size: 8.8pt;
+      line-height: 1.38;
+      box-shadow: var(--shadow);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* 左端切り取りプロフィール帯（10mm〜12mm幅） */
+    .print-cut-strip {
+      flex: 0 0 11mm;
+      width: 11mm;
+      border-right: 1px dashed #666666;
+      padding: 4mm 1mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f8fafc;
+      font-size: 7.5pt;
+      line-height: 1.25;
+      color: #334155;
+      letter-spacing: 0.04em;
+      overflow: hidden;
+    }
+
+    .print-cut-strip strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .print-cut-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      max-height: 100%;
+    }
+
+    .print-cut-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 6.5pt;
+      color: #64748b;
+      margin-top: 2mm;
+    }
+
+    /* 右側メイン領域（カルテ貼付部分） */
+    .print-main {
+      flex: 1;
+      min-width: 0;
+      padding: 4mm 5mm;
+    }
+
+    .print-section-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f6270;
+      border-left: 3px solid #0f6270;
+      padding-left: 5px;
+      margin: 0 0 4px 0;
+    }
+
+    .print-soap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .print-soap-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 3px 6px;
+      min-height: 30px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 8.5pt;
+    }
+
+    .print-soap-label {
+      font-weight: 700;
+      color: #0f6270;
+      font-size: 8pt;
+      margin-bottom: 1px;
+    }
+
+    .print-finding-box {
+      border-radius: 3px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+      font-size: 8.5pt;
+      break-inside: avoid;
+    }
+
+    .print-finding-main {
+      border: 1.2px solid #dc2626;
+      background-color: #fef2f2;
+    }
+
+    .print-finding-main .pf-head {
+      color: #991b1b;
+      font-weight: 700;
+      margin-bottom: 2px;
+      font-size: 8.5pt;
+    }
+
+    .print-finding-inc {
+      border: 1.2px solid #d97706;
+      background-color: #fffbeb;
+    }
+
+    .print-finding-inc .pf-head {
+      color: #92400e;
+      font-weight: 700;
+      margin-bottom: 2px;
+      font-size: 8.5pt;
+    }
+
+    .print-finding-wnl {
+      border: 1px solid #86efac;
+      background-color: #f0fdf4;
+      font-size: 8pt;
+    }
+
+    .print-finding-wnl .pf-head {
+      color: #166534;
+      font-weight: 700;
+      margin-bottom: 1px;
+    }
+
+    .pf-list {
+      margin: 0;
+      padding-left: 14px;
+    }
+
+    .pf-list li {
+      margin-bottom: 1px;
+    }
+
+    .print-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .print-photo-item {
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      padding: 2px;
+      break-inside: avoid;
+      background-color: #ffffff;
+    }
+
+    .print-photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      position: relative;
+      background-color: #000000;
+      border-radius: 2px;
+    }
+
+    .print-photo-frame img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+    }
+
+    .print-photo-caption {
+      font-size: 7.5pt;
+      margin-top: 2px;
+      text-align: center;
+      color: #1e293b;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    /* トースト＆モーダル */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-box h3 { margin: 0 0 8px 0; color: var(--text-main); }
+    .modal-box p { margin: 0 0 16px 0; font-size: 0.92rem; color: var(--text-muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* ==========================================================================
+       B5縦 印刷専用スタイル (@media print)
+       ========================================================================== */
+    @page {
+      size: B5 portrait;
+      margin: 5mm;
+    }
+
+    @media print {
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 8.8pt;
+      }
+
+      .app-header,
+      .mode-tabs,
+      #input-view,
+      .preview-toolbar,
+      .no-print,
+      .toast,
+      .modal-backdrop,
+      .print-finding-wnl {
+        display: none !important;
+      }
+
+      .container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #preview-view {
+        display: block !important;
+      }
+
+      .print-card {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border: 1px solid #94a3b8 !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .print-card:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .print-cut-strip {
+        background-color: #ffffff !important;
+        border-right: 1px dashed #666666 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div style="padding:14px; background:#fee2e2; color:#991b1b; font-weight:700;">
+      JavaScriptが無効、またはこの表示方法ではプログラムが動いていません。ファイルアプリのプレビュー等ではなく、SafariまたはChromeでこのファイルを開いてください。
+    </div>
+  </noscript>
+  <div id="js-error" style="display:none; padding:12px 14px; background:#fee2e2; color:#991b1b; font-size:14px; font-weight:600; word-break:break-all;"></div>
+  <script>
+    window.addEventListener('error', function (e) {
+      var el = document.getElementById('js-error');
+      if (!el) return;
+      el.style.display = 'block';
+      el.textContent = 'エラーが発生しました: ' + (e.message || '不明') + (e.lineno ? '（行 ' + e.lineno + '）' : '');
+    });
+  </script>
+
+  <!-- アプリヘッダー -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <h1 class="app-title">診療記録＆検査チェックリスト（B5貼付・一括管理）</h1>
+      <div class="header-actions">
+        <button type="button" class="btn btn-success" id="btn-header-save">保存リストに追加</button>
+        <button type="button" class="btn btn-outline-white" id="btn-export-csv">全件まとめてCSV出力</button>
+        <button type="button" class="btn btn-primary" id="btn-batch-print">全件まとめて印刷</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- モード切替タブ -->
+  <nav class="mode-tabs no-print">
+    <button type="button" class="mode-tab active" data-target="input-view">1. 入力フォーム＆保存リスト</button>
+    <button type="button" class="mode-tab" data-target="preview-view">2. B5印刷プレビュー</button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== 入力ビュー ==================== -->
+    <div id="input-view">
+
+      <!-- 保存済み症例リスト（バッチ管理パネル） -->
+      <section class="card first-card">
+        <h2 class="card-title">
+          <span>保存済み症例リスト（<span id="batch-count">0</span>件）</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv-panel">全件まとめてCSV出力</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btn-batch-print-panel">全件まとめて印刷（B5）</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-backup-export">バックアップ保存(JSON)</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              バックアップ読込
+              <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-sm" id="btn-clear-all-open" style="background:#fee2e2; color:#991b1b; border-color:#fca5a5;">全件消去</button>
+          </div>
+        </h2>
+        <div id="batch-list" class="batch-list">
+          <div style="font-size:0.9rem; color:var(--text-muted); padding:6px 0;">
+            まだ保存された症例はありません。下のフォームに入力後「保存リストに追加」を押してください。
+          </div>
+        </div>
+      </section>
+
+      <!-- フォーム操作バー -->
+      <div class="batch-action-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="editing-badge" id="editing-badge">新規入力中</span>
+          <button type="button" class="btn btn-success" id="btn-save-batch">保存リストに追加</button>
+          <button type="button" class="btn btn-secondary" id="btn-new-form">新規入力（フォーム初期化）</button>
+        </div>
+        <button type="button" class="btn btn-accent" id="btn-single-print">この1件だけ印刷</button>
+      </div>
+
+      <!-- 1. 基本情報・CSV読み込み -->
+      <section class="card">
+        <h2 class="card-title">基本情報</h2>
+
+        <div class="csv-bar">
+          <div class="csv-bar-left">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              患者CSVを読み込む
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;">
+            </label>
+            <span class="csv-status" id="csv-status">未読み込み（カルテID入力時に自動補完）</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--text-muted);">列例: ID, 患者名, 生年月日, 性別, 品種</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-date">診療日</label>
+            <input type="date" id="f-date">
+          </div>
+          <div class="form-group">
+            <label for="f-id">カルテID（入力で自動検索）</label>
+            <input type="text" id="f-id" placeholder="例: 12345" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="form-group">
+            <label for="f-name">患者名</label>
+            <input type="text" id="f-name" placeholder="例: ポチ">
+          </div>
+          <div class="form-group">
+            <label for="f-species">犬/猫・品種</label>
+            <input type="text" id="f-species" placeholder="例: 犬 / トイ・プードル">
+          </div>
+          <div class="form-group">
+            <label for="f-age">年齢・生年月日</label>
+            <input type="text" id="f-age" placeholder="例: 8歳 / 2018-04-01">
+          </div>
+          <div class="form-group">
+            <label for="f-sex">性別</label>
+            <input type="text" id="f-sex" placeholder="例: 去勢雄">
+          </div>
+          <div class="form-group">
+            <label for="f-doctor">担当医</label>
+            <input type="text" id="f-doctor" placeholder="例: 山田">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SOAP入力エリア -->
+      <section class="card">
+        <h2 class="card-title">SOAP記録（文字起こし貼り付け対応）</h2>
+        <div class="soap-grid">
+          <div class="form-group">
+            <label for="f-soap-s"><span class="soap-badge">S</span>主訴・問診</label>
+            <textarea id="f-soap-s" placeholder="例: 昨日から2回嘔吐。食欲やや低下。"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="f-soap-o"><span class="soap-badge">O</span>身体検査・所見メモ</label>
+            <textarea id="f-soap-o" placeholder="例: 活発だが軽度脱水あり。腹部触診で軽度緊張。"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="f-soap-a"><span class="soap-badge">A</span>評価・診断</label>
+            <textarea id="f-soap-a" placeholder="例: 急性胃腸炎疑い。慢性腎臓病の併発に留意。"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="f-soap-p"><span class="soap-badge">P</span>治療・プラン</label>
+            <textarea id="f-soap-p" placeholder="例: 皮下補液、制吐剤投与。3日後再診予定。"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 検査チェックリスト -->
+      <section class="card">
+        <h2 class="card-title">検査チェックリスト（未実施・正常・経過観察・主訴異常）</h2>
+
+        <div class="cat-tabs" id="cat-tabs"></div>
+
+        <div class="checklist-toolbar">
+          <span style="font-size:0.84rem; color:var(--text-muted);">
+            ※「経過観察」は正常・異常を問わず次回以降も注目・確認する項目を記録できます。印刷時は「正常」を自動非表示にします。
+          </span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-all-wnl">
+            表示中カテゴリの未実施をすべて正常にする
+          </button>
+        </div>
+
+        <div class="check-list" id="check-list"><div style="color:#991b1b; font-size:0.9rem;">（読み込み中…この表示が消えない場合は、SafariまたはChromeでファイルを開いているかご確認ください）</div></div>
+      </section>
+
+      <!-- 4. 複数写真の取り込み＆部分拡大 -->
+      <section class="card">
+        <h2 class="card-title">検査写真（複数選択・拡大トリミング）</h2>
+
+        <div class="photo-upload-area">
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            写真を選択（複数可）
+            <input type="file" id="photo-input" accept="image/*" multiple style="display:none;">
+          </label>
+          <span style="font-size:0.85rem; color:var(--text-muted);">
+            2本指のピンチまたはスライダーで拡大（1.0x〜4.0x）、1本指のドラッグで位置を調整できます。印刷にはこの表示範囲がそのまま反映されます。
+          </span>
+        </div>
+
+        <div class="photo-grid" id="photo-grid"></div>
+      </section>
+
+    </div>
+
+    <!-- ==================== 印刷プレビュービュー ==================== -->
+    <div id="preview-view" class="hidden">
+      <div class="preview-toolbar no-print">
+        <div style="font-size:0.9rem; font-weight:700; color:var(--primary);" id="preview-mode-label">
+          B5縦 印刷プレビュー（左端の点線で切り取って貼付）
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-single">現在の1件のみ表示</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-batch">保存済み全件を表示</button>
+          <button type="button" class="btn btn-accent btn-sm" id="btn-print-now">AirPrint / 印刷実行</button>
+        </div>
+      </div>
+      <div id="print-container">
+        <!-- JSで .print-card を1件または全件描画 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 全件消去確認モーダル -->
+  <div class="modal-backdrop hidden" id="clear-all-modal">
+    <div class="modal-box">
+      <h3>保存済み症例をすべて消去しますか？</h3>
+      <p>保存リスト内の全症例データが端末（ブラウザ）から削除されます。必要な場合は先に「全件まとめてCSV出力」を行ってください。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-clear-cancel">キャンセル</button>
+        <button type="button" class="btn" id="btn-clear-confirm" style="background:#dc2626; color:#fff;">すべて消去</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'vets_note_batch_records_v1'; // 旧版（localStorage）からの移行用
+      const DB_NAME = 'vets_note_db';
+      const DB_STORE = 'kv';
+      const DB_KEY = 'savedRecords';
+      const PHOTO_MAX_PX = 1800;   // 取り込み時に長辺をこのサイズへ縮小
+      const PHOTO_QUALITY = 0.88;
+
+      /* ======================================================================
+         1. 検査項目データ定義
+         除外: SDMA, Amy, cPL, fPL, Lac, tCO2/HCO3, FT4, TSH, NT-proBNP, ANP, D-dimer
+         ====================================================================== */
+      const EXAM_CATEGORIES = [
+        {
+          id: 'physical',
+          name: '身体検査',
+          items: [
+            'T（体温）', 'P（心拍数）', 'R（呼吸数）', 'BW（体重）',
+            'BCS', 'CRT', '粘膜色', '聴診（心雑音・呼吸音）', '表在リンパ節'
+          ]
+        },
+        {
+          id: 'echo_abd',
+          name: '腹部エコー',
+          items: [
+            '肝臓（実質・辺縁・腫瘤・門脈）',
+            '胆嚢（壁肥厚・胆泥・結石・粘液嚢腫）',
+            '総胆管', '脾臓', '胃', '十二指腸', '空腸・回腸', '結腸・盲腸',
+            '膵臓（右葉・左葉・膵体部）',
+            '左腎', '右腎', '尿管', '膀胱', '尿道',
+            '左副腎', '右副腎', '子宮・卵巣', '前立腺・精巣',
+            '腹腔内リンパ節', '大血管', '腹水'
+          ]
+        },
+        {
+          id: 'echo_heart',
+          name: '心エコー',
+          items: [
+            'LA/Ao比', 'LVIDd/LVIDs', 'IVSd/LVPWd', 'FS%',
+            '僧帽弁逆流（MR）', '三尖弁逆流（TR）',
+            '肺動脈血流（PA VTI・波形）', '大動脈血流（LVOT）',
+            '僧帽弁流入血流（E/A比）', '心嚢水', '右心系拡大'
+          ]
+        },
+        {
+          id: 'xray',
+          name: 'レントゲン',
+          items: [
+            '胸部・肺野', '胸部・気管', '胸部・心陰影（VHS/VLAS）',
+            '胸部・胸膜腔', '胸部・縦隔/食道/横隔膜',
+            '腹部・肝臓/脾臓', '腹部・胃/小腸/大腸', '腹部・腎臓/膀胱',
+            '腹部・前立腺/子宮', '腹部・後腹膜腔/腹水/遊離ガス',
+            '整形・脊椎', '整形・前肢関節（肩/肘/手根）',
+            '整形・後肢関節（股/膝/足根）', '整形・長管骨',
+            '頭頸部・鼻腔/副鼻腔', '頭頸部・口腔/歯根',
+            '頭頸部・鼓室胞', '頭頸部・咽頭/喉頭/頸部気管'
+          ]
+        },
+        {
+          id: 'cbc',
+          name: '血液(CBC)',
+          items: [
+            'RBC', 'HCT/PCV', 'HGB', 'MCV', 'MCH', 'MCHC', 'RDW',
+            '網赤血球数', 'WBC', '好中球（桿状核・分葉核）',
+            'リンパ球', '単球', '好酸球', '好塩基球',
+            'PLT', 'MPV', '血液塗抹所見'
+          ]
+        },
+        {
+          id: 'chem',
+          name: '血液生化学',
+          items: [
+            'ALT(GPT)', 'AST(GOT)', 'ALP', 'GGT(γ-GTP)', 'T-Bil', 'TBA', 'NH3',
+            'BUN', 'Cre', 'IP', 'Ca',
+            'TP', 'Alb', 'Glob', 'A/G比', 'T-Chol', 'TG',
+            'Glu', 'Lip', 'v-Lip', 'CK(CPK)',
+            'Na', 'K', 'Cl',
+            'CRP（犬）', 'SAA（猫）', 'T4', 'コルチゾール',
+            'PT', 'APTT', 'Fib'
+          ]
+        },
+        {
+          id: 'other',
+          name: '耳・眼・尿便',
+          items: [
+            '耳鏡・VOS', '耳垢塗抹',
+            'STT（涙液量）', '眼圧（IOP）', 'フルオレセイン染色',
+            '尿比重（USG）', '尿pH', '尿蛋白', '尿潜血', 'UPC', '尿沈渣',
+            '糞便検査'
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. アプリ状態
+         ====================================================================== */
+      let activeCatId = EXAM_CATEGORIES[0].id;
+      let patientList = [];     // 患者マスタCSV
+      let savedRecords = [];    // localStorageに保存された複数症例
+      let editingRecordId = null; // 編集中のレコードID（nullなら新規）
+      let previewMode = 'batch';  // 'single' | 'batch'
+
+      let examState = {};
+      let photos = [];
+      let photoSeq = 1;
+
+      function getItemKey(catId, itemName) {
+        return catId + '::' + itemName;
+      }
+
+      function getItemState(catId, itemName) {
+        const key = getItemKey(catId, itemName);
+        if (!examState[key]) {
+          examState[key] = { status: 'none', memo: '' };
+        }
+        return examState[key];
+      }
+
+      function setToday() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('f-date').value = `${yyyy}-${mm}-${dd}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* 検査チェックリストは最優先で描画する */
+      try { renderCategoryTabs(); renderChecklist(); } catch (e) { console.error(e); }
+
+      /* ======================================================================
+         3. localStorage 読み書き＆フォーム↔レコード変換
+         ====================================================================== */
+      /* IndexedDB（写真付きでも容量に余裕あり）。使えない環境では localStorage に退避 */
+      let dbPromise = null;
+      function openDb() {
+        if (!window.indexedDB) return Promise.reject(new Error('no-idb'));
+        if (!dbPromise) {
+          dbPromise = new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => { req.result.createObjectStore(DB_STORE); };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          dbPromise.catch(() => { dbPromise = null; });
+        }
+        return dbPromise;
+      }
+      function idbGet(key) {
+        return openDb().then(db => new Promise((resolve, reject) => {
+          const rq = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(key);
+          rq.onsuccess = () => resolve(rq.result);
+          rq.onerror = () => reject(rq.error);
+        }));
+      }
+      function idbSet(key, val) {
+        return openDb().then(db => new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('abort'));
+        }));
+      }
+
+      function normalizeRecord(rec) {
+        const r = rec || {};
+        r.examState = r.examState || {};
+        r.photos = (r.photos || []).map(p => {
+          // 旧版の位置(px)は新方式(比率)と互換がないため中央に戻す
+          if (p.ver !== 2) { p.panX = 0; p.panY = 0; p.ver = 2; }
+          if (!p.zoom) p.zoom = 1;
+          return p;
+        });
+        return r;
+      }
+
+      async function loadSavedRecords() {
+        let recs = null;
+        try {
+          const v = await idbGet(DB_KEY);
+          if (Array.isArray(v)) recs = v;
+        } catch (e) { /* 下の localStorage にフォールバック */ }
+        if (recs) {
+          savedRecords = recs.map(normalizeRecord);
+          return;
+        }
+        let legacy = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          legacy = Array.isArray(parsed) ? parsed : [];
+        } catch (e) { legacy = []; }
+        savedRecords = legacy.map(normalizeRecord);
+        if (savedRecords.length > 0) await persistSavedRecords();
+      }
+
+      let persistChain = Promise.resolve(true);
+      function persistSavedRecords() {
+        const snapshot = savedRecords.slice();
+        persistChain = persistChain.then(async () => {
+          try {
+            await idbSet(DB_KEY, snapshot);
+            return true;
+          } catch (e) {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+              return true;
+            } catch (e2) {
+              showToast('保存に失敗しました（容量不足の可能性）。JSONバックアップを書き出してください');
+              return false;
+            }
+          }
+        });
+        return persistChain;
+      }
+
+      function timestampStr() {
+        const now = new Date();
+        const p2 = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }
+
+      function exportBackup() {
+        const payload = { app: 'vets_note', version: 2, exportedAt: new Date().toISOString(), records: savedRecords };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const filename = `vet_backup_${timestampStr()}.json`;
+        downloadBlob(blob, filename);
+        showToast(`${filename} を書き出しました（${savedRecords.length}件・写真込み）`);
+      }
+
+      function importBackupFile(file) {
+        const reader = new FileReader();
+        reader.onload = async function (ev) {
+          try {
+            const data = JSON.parse(String(ev.target.result || ''));
+            const recs = Array.isArray(data) ? data : (data && data.records);
+            if (!Array.isArray(recs)) throw new Error('format');
+            let added = 0, updated = 0;
+            recs.forEach(r0 => {
+              const r = normalizeRecord(r0);
+              if (!r.recordId) r.recordId = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+              const idx = savedRecords.findIndex(x => x.recordId === r.recordId);
+              if (idx >= 0) { savedRecords[idx] = r; updated++; } else { savedRecords.push(r); added++; }
+            });
+            await persistSavedRecords();
+            renderBatchList();
+            showToast(`バックアップを読み込みました（追加${added}件・上書き${updated}件）`);
+          } catch (err) {
+            showToast('バックアップファイルを読み込めませんでした');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function collectFormAsRecord(existingId) {
+        return {
+          recordId: existingId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          date: document.getElementById('f-date').value,
+          id: document.getElementById('f-id').value.normalize('NFKC').trim(),
+          name: document.getElementById('f-name').value.trim(),
+          species: document.getElementById('f-species').value.trim(),
+          age: document.getElementById('f-age').value.trim(),
+          sex: document.getElementById('f-sex').value.trim(),
+          doctor: document.getElementById('f-doctor').value.trim(),
+          s: document.getElementById('f-soap-s').value,
+          o: document.getElementById('f-soap-o').value,
+          a: document.getElementById('f-soap-a').value,
+          p: document.getElementById('f-soap-p').value,
+          examState: JSON.parse(JSON.stringify(examState)),
+          photos: JSON.parse(JSON.stringify(photos))
+        };
+      }
+
+      function loadRecordIntoForm(rec) {
+        editingRecordId = rec.recordId;
+        autoFilledId = null;
+        document.getElementById('f-date').value = rec.date || '';
+        document.getElementById('f-id').value = rec.id || '';
+        document.getElementById('f-name').value = rec.name || '';
+        document.getElementById('f-species').value = rec.species || '';
+        document.getElementById('f-age').value = rec.age || '';
+        document.getElementById('f-sex').value = rec.sex || '';
+        document.getElementById('f-doctor').value = rec.doctor || '';
+        document.getElementById('f-soap-s').value = rec.s || '';
+        document.getElementById('f-soap-o').value = rec.o || '';
+        document.getElementById('f-soap-a').value = rec.a || '';
+        document.getElementById('f-soap-p').value = rec.p || '';
+        examState = rec.examState ? JSON.parse(JSON.stringify(rec.examState)) : {};
+        photos = rec.photos ? JSON.parse(JSON.stringify(rec.photos)) : [];
+        photoSeq = photos.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+
+        document.getElementById('editing-badge').textContent = `編集中: ${rec.name || rec.id || '無題'}`;
+        document.getElementById('btn-save-batch').textContent = '上書き保存';
+        document.getElementById('btn-header-save').textContent = '上書き保存';
+
+        renderCategoryTabs();
+        renderChecklist();
+        renderPhotos();
+        renderBatchList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('症例をフォームに読み込みました');
+      }
+
+      function clearForm() {
+        editingRecordId = null;
+        autoFilledId = null;
+        ['f-id', 'f-name', 'f-species', 'f-age', 'f-sex', 'f-doctor',
+         'f-soap-s', 'f-soap-o', 'f-soap-a', 'f-soap-p'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        setToday();
+        examState = {};
+        photos = [];
+        document.getElementById('editing-badge').textContent = '新規入力中';
+        document.getElementById('btn-save-batch').textContent = '保存リストに追加';
+        document.getElementById('btn-header-save').textContent = '保存リストに追加';
+        renderCategoryTabs();
+        renderChecklist();
+        renderPhotos();
+        renderBatchList();
+      }
+
+      async function saveCurrentToBatch() {
+        const rec = collectFormAsRecord(editingRecordId);
+        if (!rec.id && !rec.name && !rec.s && !rec.o && !rec.a && !rec.p) {
+          showToast('ID・患者名またはSOAPを入力してから保存してください');
+          return;
+        }
+        const idx = savedRecords.findIndex(r => r.recordId === rec.recordId);
+        const isUpdate = idx >= 0;
+        if (isUpdate) savedRecords[idx] = rec; else savedRecords.push(rec);
+        editingRecordId = rec.recordId; // 保存失敗→再保存でも重複させない
+        const ok = await persistSavedRecords();
+        if (!ok) {
+          // フォームは消さずに残す（入力内容を失わない）
+          document.getElementById('editing-badge').textContent = `編集中: ${rec.name || rec.id || '無題'}`;
+          document.getElementById('btn-save-batch').textContent = '上書き保存';
+          document.getElementById('btn-header-save').textContent = '上書き保存';
+          renderBatchList();
+          return;
+        }
+        showToast(isUpdate
+          ? `症例「${rec.name || rec.id}」を上書き保存しました`
+          : `保存リストに追加しました（計${savedRecords.length}件）`);
+        clearForm();
+      }
+
+      function renderBatchList() {
+        document.getElementById('batch-count').textContent = String(savedRecords.length);
+        const listEl = document.getElementById('batch-list');
+        if (savedRecords.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.9rem; color:var(--text-muted); padding:6px 0;">まだ保存された症例はありません。下のフォームに入力後「保存リストに追加」を押してください。</div>`;
+          return;
+        }
+        listEl.innerHTML = '';
+        savedRecords.forEach(rec => {
+          const item = document.createElement('div');
+          item.className = 'batch-item' + (rec.recordId === editingRecordId ? ' is-editing' : '');
+
+          const info = document.createElement('div');
+          info.className = 'batch-item-info';
+          const photoCount = (rec.photos || []).length;
+          info.innerHTML = `
+            <div class="batch-item-meta">${esc(rec.date || '日付未入力')} ｜ ID: ${esc(rec.id || '－')} ｜ ${esc(rec.name || '患者名未入力')}${photoCount > 0 ? ` <span style="font-size:0.78rem; color:#0284c7;">(写真${photoCount}枚)</span>` : ''}</div>
+            <div class="batch-item-sub">S: ${esc(rec.s || '（主訴未入力）')}</div>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'batch-item-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary btn-sm';
+          editBtn.textContent = '編集';
+          editBtn.addEventListener('click', () => loadRecordIntoForm(rec));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-icon-del';
+          delBtn.style.padding = '6px 10px';
+          delBtn.textContent = '削除';
+          delBtn.addEventListener('click', async () => {
+            if (!window.confirm(`「${rec.name || rec.id || '無題'}」を削除しますか？`)) return;
+            savedRecords = savedRecords.filter(r => r.recordId !== rec.recordId);
+            if (editingRecordId === rec.recordId) clearForm();
+            renderBatchList();
+            const ok = await persistSavedRecords();
+            if (ok) showToast('1件削除しました');
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          item.appendChild(info);
+          item.appendChild(actions);
+          listEl.appendChild(item);
+        });
+      }
+
+      /* ======================================================================
+         4. 患者マスタCSV読み込み＆自動補完
+         ====================================================================== */
+      /* ダブルクォート内の改行・カンマに対応したCSVパーサ */
+      function parseCsvText(text) {
+        const rows = [];
+        let row = [], cur = '', q = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (q) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') { cur += '"'; i++; } else { q = false; }
+            } else { cur += ch; }
+          } else if (ch === '"') {
+            q = true;
+          } else if (ch === ',') {
+            row.push(cur.trim()); cur = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            row.push(cur.trim()); cur = '';
+            if (row.some(c => c !== '')) rows.push(row);
+            row = [];
+          } else { cur += ch; }
+        }
+        row.push(cur.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+        return rows;
+      }
+
+      /* Excel由来のShift_JIS(CP932)のCSVでも文字化けしないようにする */
+      function decodeCsvBuffer(buf) {
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (e) {
+          try { return new TextDecoder('shift_jis').decode(buf); }
+          catch (e2) { return new TextDecoder('utf-8').decode(buf); }
+        }
+      }
+
+      let patientMap = new Map();
+      let autoFilledId = null;
+      const AUTO_FIELDS = [['name', 'f-name'], ['dob', 'f-age'], ['sex', 'f-sex'], ['species', 'f-species']];
+
+      document.getElementById('csv-file-input').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const text = decodeCsvBuffer(ev.target.result).replace(/^\uFEFF/, '');
+            const rows = parseCsvText(text);
+            if (rows.length < 2) {
+              showToast('CSVにデータ行が見つかりませんでした');
+              return;
+            }
+            const headers = rows[0].map(h => h.normalize('NFKC').toLowerCase());
+            const used = new Set();
+            const pick = (keywords) => {
+              const i = headers.findIndex((h, idx) => !used.has(idx) && keywords.some(k => h.includes(k)));
+              if (i >= 0) used.add(i);
+              return i;
+            };
+            let idxId = pick(['id', 'カルテ']);
+            if (idxId < 0) idxId = pick(['番号']);
+            const idxName = pick(['患者', '名前', '氏名', 'ペット', 'name']);
+            const idxDob = pick(['生年月', '誕生', '年齢', 'dob', 'birth', 'age']);
+            let idxSex = pick(['性別', 'sex', 'gender']);
+            if (idxSex < 0) idxSex = pick(['性']);
+            const idxSpecies = pick(['品種', '犬種', '猫種', '種', 'species', 'breed']);
+
+            const map = new Map();
+            for (let i = 1; i < rows.length; i++) {
+              const cols = rows[i];
+              const id = String((idxId >= 0 ? cols[idxId] : cols[0]) || '').normalize('NFKC').trim();
+              if (!id) continue;
+              map.set(id, {
+                id,
+                name: idxName >= 0 ? (cols[idxName] || '') : (cols[1] || ''),
+                dob: idxDob >= 0 ? (cols[idxDob] || '') : (cols[2] || ''),
+                sex: idxSex >= 0 ? (cols[idxSex] || '') : (cols[3] || ''),
+                species: idxSpecies >= 0 ? (cols[idxSpecies] || '') : ''
+              });
+            }
+            patientMap = map;
+            document.getElementById('csv-status').textContent = `読込済: ${patientMap.size}件（ID入力で自動補完）`;
+            showToast(`患者CSVを${patientMap.size}件読み込みました`);
+          } catch (err) {
+            showToast('CSVの読み込みに失敗しました');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('f-id').addEventListener('input', function (e) {
+        if (patientMap.size === 0) return;
+        // 全角数字で入力しても一致するよう正規化
+        const val = e.target.value.normalize('NFKC').trim();
+        const found = val ? patientMap.get(val) : null;
+        if (found) {
+          AUTO_FIELDS.forEach(([k, id]) => { document.getElementById(id).value = found[k] || ''; });
+          if (autoFilledId !== found.id) showToast(`ID ${found.id}（${found.name}）を補完しました`);
+          autoFilledId = found.id;
+        } else if (autoFilledId !== null) {
+          // 入力途中のIDが別患者に一致した後、さらに入力を続けた場合に
+          // 前の患者名が残って誤記載になるのを防ぐ
+          AUTO_FIELDS.forEach(([k, id]) => { document.getElementById(id).value = ''; });
+          autoFilledId = null;
+        }
+      });
+
+      /* ======================================================================
+         5. 検査チェックリスト描画
+         ====================================================================== */
+      function renderCategoryTabs() {
+        const wrap = document.getElementById('cat-tabs');
+        wrap.innerHTML = '';
+        EXAM_CATEGORIES.forEach(cat => {
+          let checkedCount = 0;
+          cat.items.forEach(item => {
+            if (getItemState(cat.id, item).status !== 'none') checkedCount++;
+          });
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-tab' + (cat.id === activeCatId ? ' active' : '');
+          btn.innerHTML = `${esc(cat.name)}<span class="cat-badge">${checkedCount}/${cat.items.length}</span>`;
+          btn.addEventListener('click', () => {
+            activeCatId = cat.id;
+            renderCategoryTabs();
+            renderChecklist();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderChecklist() {
+        const wrap = document.getElementById('check-list');
+        wrap.innerHTML = '';
+        const cat = EXAM_CATEGORIES.find(c => c.id === activeCatId);
+        if (!cat) return;
+
+        cat.items.forEach(itemName => {
+          const st = getItemState(cat.id, itemName);
+          const card = document.createElement('div');
+          card.className = `check-item st-${st.status}`;
+
+          const header = document.createElement('div');
+          header.className = 'check-item-header';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'check-item-name';
+          nameEl.textContent = itemName;
+
+          const seg = document.createElement('div');
+          seg.className = 'seg-group';
+
+          [
+            { val: 'none', label: '未実施' },
+            { val: 'wnl',  label: '正常' },
+            { val: 'inc',  label: '経過観察' },
+            { val: 'main', label: '主訴異常' }
+          ].forEach(opt => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'seg-btn' + (st.status === opt.val ? ' active' : '');
+            b.dataset.val = opt.val;
+            b.textContent = opt.label;
+            b.addEventListener('click', () => {
+              st.status = opt.val;
+              renderCategoryTabs();
+              renderChecklist();
+            });
+            seg.appendChild(b);
+          });
+
+          header.appendChild(nameEl);
+          header.appendChild(seg);
+          card.appendChild(header);
+
+          if (st.status === 'inc' || st.status === 'main') {
+            const memoWrap = document.createElement('div');
+            memoWrap.className = 'check-memo-wrap';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = st.status === 'main'
+              ? '主訴に関わる異常所見を入力...'
+              : '正常・異常を問わず次回以降も注目・確認する内容を入力...';
+            input.value = st.memo || '';
+            input.addEventListener('input', (e) => {
+              st.memo = e.target.value;
+            });
+            memoWrap.appendChild(input);
+            card.appendChild(memoWrap);
+          }
+
+          wrap.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-all-wnl').addEventListener('click', () => {
+        const cat = EXAM_CATEGORIES.find(c => c.id === activeCatId);
+        if (!cat) return;
+        let count = 0;
+        cat.items.forEach(itemName => {
+          const st = getItemState(cat.id, itemName);
+          if (st.status === 'none') {
+            st.status = 'wnl';
+            count++;
+          }
+        });
+        renderCategoryTabs();
+        renderChecklist();
+        showToast(count > 0 ? `${cat.name}の${count}項目を「正常」にしました` : '未実施の項目はありません');
+      });
+
+      /* ======================================================================
+         6. 写真複数取り込み＆ズーム・パン調整
+         ====================================================================== */
+      /* 取り込み時に長辺1800pxへ縮小しJPEG化（保存容量・動作の安定化） */
+      function fileToDataUrlResized(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = img.naturalWidth, h = img.naturalHeight;
+              const scale = Math.min(1, PHOTO_MAX_PX / Math.max(w, h));
+              const cw = Math.max(1, Math.round(w * scale));
+              const ch = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = cw;
+              canvas.height = ch;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, cw, ch);
+              ctx.drawImage(img, 0, 0, cw, ch);
+              const out = canvas.toDataURL('image/jpeg', PHOTO_QUALITY);
+              URL.revokeObjectURL(url);
+              resolve(out);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+          img.src = url;
+        });
+      }
+
+      document.getElementById('photo-input').addEventListener('change', async function (e) {
+        const input = e.target;
+        const files = Array.from(input.files || []);
+        input.value = '';
+        if (!files.length) return;
+        showToast(`写真を${files.length}枚取り込み中...`);
+        let ok = 0, ng = 0;
+        // 選択した順番どおりに追加するため1枚ずつ処理
+        for (const file of files) {
+          try {
+            const src = await fileToDataUrlResized(file);
+            photos.push({ id: photoSeq++, src, caption: '', zoom: 1.0, panX: 0, panY: 0, ver: 2 });
+            ok++;
+          } catch (err) {
+            ng++;
+          }
+        }
+        renderPhotos();
+        showToast(ng > 0 ? `${ok}枚追加、${ng}枚は読み込めませんでした` : `${ok}枚の写真を追加しました`);
+      });
+
+      function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+      /* 位置は「枠の大きさに対する比率」で保持する。
+         画面編集枠と印刷枠でサイズが違っても同じ範囲が写る */
+      function photoTransformCss(photo) {
+        const px = ((photo.panX || 0) * 100).toFixed(3);
+        const py = ((photo.panY || 0) * 100).toFixed(3);
+        return `translate(${px}%, ${py}%) scale(${photo.zoom || 1})`;
+      }
+
+      function applyPhotoTransform(imgEl, photo) {
+        imgEl.style.transform = photoTransformCss(photo);
+      }
+
+      function renderPhotos() {
+        const grid = document.getElementById('photo-grid');
+        grid.innerHTML = '';
+
+        photos.forEach(photo => {
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+
+          const vp = document.createElement('div');
+          vp.className = 'photo-viewport';
+
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.caption || '検査写真';
+          applyPhotoTransform(img, photo);
+
+          const hint = document.createElement('span');
+          hint.className = 'photo-hint';
+          hint.textContent = 'ドラッグで移動／2本指で拡大';
+
+          vp.appendChild(img);
+          vp.appendChild(hint);
+
+          const ctrl = document.createElement('div');
+          ctrl.className = 'photo-controls';
+          const zoomLabel = document.createElement('span');
+          zoomLabel.textContent = `拡大 ${photo.zoom.toFixed(1)}x`;
+          zoomLabel.style.minWidth = '64px';
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.min = '1';
+          slider.max = '4';
+          slider.step = '0.1';
+          slider.value = String(photo.zoom);
+
+          const maxPan = () => 0.5 * photo.zoom;
+          const setZoom = (z) => {
+            photo.zoom = clampNum(z, 1, 4);
+            photo.panX = clampNum(photo.panX, -maxPan(), maxPan());
+            photo.panY = clampNum(photo.panY, -maxPan(), maxPan());
+            slider.value = String(photo.zoom);
+            zoomLabel.textContent = `拡大 ${photo.zoom.toFixed(1)}x`;
+            applyPhotoTransform(img, photo);
+          };
+
+          slider.addEventListener('input', (e) => setZoom(parseFloat(e.target.value)));
+
+          /* 1本指ドラッグ=移動、2本指ピンチ=拡大縮小 */
+          const pointers = new Map();
+          let dragBase = null;
+          let pinchBase = null;
+          const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+          const rebase = () => {
+            const pts = Array.from(pointers.values());
+            if (pts.length === 1) {
+              dragBase = { x: pts[0].x, y: pts[0].y, panX: photo.panX, panY: photo.panY };
+              pinchBase = null;
+            } else if (pts.length >= 2) {
+              pinchBase = { dist: dist2(pts[0], pts[1]) || 1, zoom: photo.zoom };
+              dragBase = null;
+            } else {
+              dragBase = null;
+              pinchBase = null;
+            }
+          };
+
+          vp.addEventListener('pointerdown', (e) => {
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+            rebase();
+          });
+
+          vp.addEventListener('pointermove', (e) => {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            const pts = Array.from(pointers.values());
+            if (pts.length >= 2 && pinchBase) {
+              setZoom(pinchBase.zoom * dist2(pts[0], pts[1]) / pinchBase.dist);
+            } else if (pts.length === 1 && dragBase) {
+              const w = vp.clientWidth || 1;
+              const h = vp.clientHeight || 1;
+              photo.panX = clampNum(dragBase.panX + (pts[0].x - dragBase.x) / w, -maxPan(), maxPan());
+              photo.panY = clampNum(dragBase.panY + (pts[0].y - dragBase.y) / h, -maxPan(), maxPan());
+              applyPhotoTransform(img, photo);
+            }
+          });
+
+          const endPointer = (e) => {
+            pointers.delete(e.pointerId);
+            try { vp.releasePointerCapture(e.pointerId); } catch (_) {}
+            rebase();
+          };
+          vp.addEventListener('pointerup', endPointer);
+          vp.addEventListener('pointercancel', endPointer);
+
+          const resetPosBtn = document.createElement('button');
+          resetPosBtn.type = 'button';
+          resetPosBtn.className = 'btn btn-secondary btn-sm';
+          resetPosBtn.textContent = '中央';
+          resetPosBtn.addEventListener('click', () => {
+            photo.panX = 0;
+            photo.panY = 0;
+            setZoom(1.0);
+          });
+
+          ctrl.appendChild(zoomLabel);
+          ctrl.appendChild(slider);
+          ctrl.appendChild(resetPosBtn);
+
+          const footer = document.createElement('div');
+          footer.className = 'photo-footer';
+          const cap = document.createElement('input');
+          cap.type = 'text';
+          cap.placeholder = 'キャプション（例: 右腎皮髄境界）';
+          cap.value = photo.caption;
+          cap.addEventListener('input', (e) => { photo.caption = e.target.value; });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-icon-del';
+          delBtn.textContent = '削除';
+          delBtn.addEventListener('click', () => {
+            photos = photos.filter(p => p.id !== photo.id);
+            renderPhotos();
+          });
+
+          footer.appendChild(cap);
+          footer.appendChild(delBtn);
+
+          card.appendChild(vp);
+          card.appendChild(ctrl);
+          card.appendChild(footer);
+          grid.appendChild(card);
+        });
+      }
+
+      /* ======================================================================
+         7. 印刷カード生成（B5縦・左端切り取り帯・正常所見非表示）
+         ====================================================================== */
+      function collectFindingsFromState(stateObj) {
+        const main = [];
+        const inc = [];
+        const wnl = [];
+        const stMap = stateObj || {};
+        EXAM_CATEGORIES.forEach(cat => {
+          cat.items.forEach(itemName => {
+            const st = stMap[getItemKey(cat.id, itemName)];
+            if (!st) return;
+            const label = `[${cat.name}] ${itemName}`;
+            if (st.status === 'main') main.push({ label, memo: st.memo || '' });
+            else if (st.status === 'inc') inc.push({ label, memo: st.memo || '' });
+            else if (st.status === 'wnl') wnl.push(itemName);
+          });
+        });
+        return { main, inc, wnl };
+      }
+
+      function buildPrintCardHtml(rec) {
+        const { main, inc, wnl } = collectFindingsFromState(rec.examState);
+        let findingsHtml = '';
+
+        if (main.length > 0) {
+          findingsHtml += `
+            <div class="print-finding-box print-finding-main">
+              <div class="pf-head">【主訴に関わる異常所見】（${main.length}項目）</div>
+              <ul class="pf-list">
+                ${main.map(x => `<li><strong>${esc(x.label)}</strong>${x.memo ? '：' + esc(x.memo) : ''}</li>`).join('')}
+              </ul>
+            </div>`;
+        }
+        if (inc.length > 0) {
+          findingsHtml += `
+            <div class="print-finding-box print-finding-inc">
+              <div class="pf-head">【経過観察】（${inc.length}項目）<span style="font-weight:normal; font-size:7.5pt; margin-left:4px;">※正常・異常を問わず次回以降も注目・確認する項目</span></div>
+              <ul class="pf-list">
+                ${inc.map(x => `<li><strong>${esc(x.label)}</strong>${x.memo ? '：' + esc(x.memo) : ''}</li>`).join('')}
+              </ul>
+            </div>`;
+        }
+        if (wnl.length > 0) {
+          findingsHtml += `
+            <div class="print-finding-box print-finding-wnl">
+              <div class="pf-head">【正常所見（W.N.L.）】（${wnl.length}項目）※印刷時は自動非表示</div>
+              <div>${wnl.map(x => esc(x)).join('、 ')}</div>
+            </div>`;
+        }
+        if (!findingsHtml) {
+          findingsHtml = `<div style="font-size:8pt; color:#64748b;">チェック済みの検査項目はありません。</div>`;
+        }
+
+        let photosHtml = '';
+        if (rec.photos && rec.photos.length > 0) {
+          photosHtml = `
+            <div class="print-section-title" style="margin-top:5px;">検査写真</div>
+            <div class="print-photo-grid">
+              ${rec.photos.map(ph => `
+                <div class="print-photo-item">
+                  <div class="print-photo-frame">
+                    <img src="${ph.src}" style="transform: ${photoTransformCss(ph)};" alt="">
+                  </div>
+                  ${ph.caption ? `<div class="print-photo-caption">${esc(ph.caption)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>`;
+        }
+
+        return `
+          <article class="print-card">
+            <aside class="print-cut-strip">
+              <div class="print-cut-text"><strong>ID:${esc(rec.id || '－')}</strong>　<strong>${esc(rec.name || '－')}</strong>　${esc(rec.date || '')}</div>
+              <div class="print-cut-label">✂ 切取線</div>
+            </aside>
+            <div class="print-main">
+              <div class="print-section-title">SOAP記録</div>
+              <div class="print-soap-grid">
+                <div class="print-soap-box"><div class="print-soap-label">S（主訴）</div>${esc(rec.s || '－')}</div>
+                <div class="print-soap-box"><div class="print-soap-label">O（所見）</div>${esc(rec.o || '－')}</div>
+                <div class="print-soap-box"><div class="print-soap-label">A（評価）</div>${esc(rec.a || '－')}</div>
+                <div class="print-soap-box"><div class="print-soap-label">P（プラン）</div>${esc(rec.p || '－')}</div>
+              </div>
+              <div class="print-section-title">検査所見</div>
+              ${findingsHtml}
+              ${photosHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderPrintContainer(mode) {
+        previewMode = mode || previewMode;
+        const container = document.getElementById('print-container');
+        const label = document.getElementById('preview-mode-label');
+
+        if (previewMode === 'batch') {
+          if (savedRecords.length === 0) {
+            const current = collectFormAsRecord('temp');
+            container.innerHTML = buildPrintCardHtml(current);
+            label.textContent = 'B5縦 印刷プレビュー（保存リストが空のため現在入力中の1件を表示）';
+          } else {
+            container.innerHTML = savedRecords.map(rec => buildPrintCardHtml(rec)).join('');
+            label.textContent = `B5縦 一括印刷プレビュー（保存済み全 ${savedRecords.length} 件・1症例1ページ）`;
+          }
+        } else {
+          const current = collectFormAsRecord('temp');
+          container.innerHTML = buildPrintCardHtml(current);
+          label.textContent = 'B5縦 単票印刷プレビュー（現在入力中の1件のみ）';
+        }
+      }
+
+      /* 写真の描画完了を待ってから印刷（画像が空白で印刷されるのを防ぐ） */
+      async function printNow() {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
+        const imgs = Array.from(document.querySelectorAll('#print-container img'));
+        await Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
+        window.print();
+      }
+
+      function switchTab(targetId) {
+        document.querySelectorAll('.mode-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.target === targetId);
+        });
+        if (targetId === 'preview-view') {
+          renderPrintContainer(previewMode);
+          document.getElementById('input-view').classList.add('hidden');
+          document.getElementById('preview-view').classList.remove('hidden');
+        } else {
+          document.getElementById('preview-view').classList.add('hidden');
+          document.getElementById('input-view').classList.remove('hidden');
+        }
+      }
+
+      /* ======================================================================
+         8. CSV一括出力（ファイル名: vet_records_YYYYMMDD_HHMM.csv）
+         ====================================================================== */
+      function exportAllCsv() {
+        const targets = savedRecords.length > 0 ? savedRecords : [collectFormAsRecord('temp')];
+        const csvEsc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+
+        const headers = [
+          '診療日', 'カルテID', '患者名', '犬/猫・品種', '年齢/生年月日', '性別', '担当医',
+          'S（主訴）', 'O（所見メモ）', 'A（評価）', 'P（プラン）',
+          '主訴に関わる異常', '経過観察（正常・異常問わず注目項目）', '正常所見(W.N.L.)'
+        ];
+
+        const rows = targets.map(rec => {
+          const { main, inc, wnl } = collectFindingsFromState(rec.examState);
+          return [
+            rec.date, rec.id, rec.name, rec.species, rec.age, rec.sex, rec.doctor,
+            rec.s, rec.o, rec.a, rec.p,
+            main.map(x => `${x.label}${x.memo ? ':' + x.memo : ''}`).join(' / '),
+            inc.map(x => `${x.label}${x.memo ? ':' + x.memo : ''}`).join(' / '),
+            wnl.join(', ')
+          ].map(csvEsc).join(',');
+        });
+
+        const filename = `vet_records_${timestampStr()}.csv`;
+
+        const csvContent = '\uFEFF' + headers.map(csvEsc).join(',') + '\r\n' + rows.join('\r\n') + '\r\n';
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        downloadBlob(blob, filename);
+        showToast(`${filename} を保存しました（${targets.length}件）`);
+      }
+
+      /* ======================================================================
+         9. イベント登録・初期化
+         ====================================================================== */
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchTab(tab.dataset.target));
+      });
+
+      document.getElementById('btn-save-batch').addEventListener('click', saveCurrentToBatch);
+      document.getElementById('btn-header-save').addEventListener('click', saveCurrentToBatch);
+      document.getElementById('btn-new-form').addEventListener('click', () => {
+        clearForm();
+        showToast('フォームを新規入力状態にしました');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportAllCsv);
+      document.getElementById('btn-export-csv-panel').addEventListener('click', exportAllCsv);
+
+      document.getElementById('btn-batch-print').addEventListener('click', () => {
+        previewMode = 'batch';
+        switchTab('preview-view');
+        printNow();
+      });
+      document.getElementById('btn-batch-print-panel').addEventListener('click', () => {
+        previewMode = 'batch';
+        switchTab('preview-view');
+        printNow();
+      });
+      document.getElementById('btn-single-print').addEventListener('click', () => {
+        previewMode = 'single';
+        switchTab('preview-view');
+        printNow();
+      });
+      document.getElementById('btn-preview-single').addEventListener('click', () => renderPrintContainer('single'));
+      document.getElementById('btn-preview-batch').addEventListener('click', () => renderPrintContainer('batch'));
+      document.getElementById('btn-print-now').addEventListener('click', () => printNow());
+
+      const clearAllModal = document.getElementById('clear-all-modal');
+      document.getElementById('btn-clear-all-open').addEventListener('click', () => clearAllModal.classList.remove('hidden'));
+      document.getElementById('btn-clear-cancel').addEventListener('click', () => clearAllModal.classList.add('hidden'));
+      document.getElementById('btn-clear-confirm').addEventListener('click', () => {
+        savedRecords = [];
+        persistSavedRecords();
+        clearForm();
+        clearAllModal.classList.add('hidden');
+        showToast('保存済み症例をすべて消去しました');
+      });
+
+      document.getElementById('btn-backup-export').addEventListener('click', exportBackup);
+      document.getElementById('backup-file-input').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (file) importBackupFile(file);
+      });
+
+      async function init() {
+        try { setToday(); } catch (e) { console.error(e); }
+        try { renderCategoryTabs(); renderChecklist(); } catch (e) { console.error(e); }
+        try { renderBatchList(); } catch (e) { console.error(e); }
+        try { await loadSavedRecords(); } catch (e) { savedRecords = []; }
+        try { renderBatchList(); } catch (e) { console.error(e); }
+        // ブラウザによる自動削除をできるだけ避ける
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
